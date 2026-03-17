@@ -1,0 +1,32 @@
+; Benchmark 2: Merge sort
+
+(fn merge-sorted [(a [:list :i64]) (b [:list :i64])] [:list :i64]
+  (match [(empty? a) (empty? b)]
+    [[true _] => b]
+    [[_ true] => a]
+    [[false false] =>
+      (match (<= (head a) (head b))
+        [true  => (cons (head a) (merge-sorted (tail a) b))]
+        [false => (cons (head b) (merge-sorted a (tail b)))])]))
+
+(fn split-list [(lst [:list :i64])] [:tuple [:list :i64] [:list :i64]]
+  (fn go [(xs [:list :i64]) (left [:list :i64]) (right [:list :i64]) (toggle :bool)] [:tuple [:list :i64] [:list :i64]]
+    (match (empty? xs)
+      [true => [left right]]
+      [false =>
+        (match toggle
+          [true  => (go (tail xs) (cons (head xs) left) right false)]
+          [false => (go (tail xs) left (cons (head xs) right) true)])]))
+  (go lst [] [] true))
+
+(fn merge-sort [(lst [:list :i64])] [:list :i64]
+  (match (<= (len lst) 1)
+    [true => lst]
+    [false =>
+      (let halves [:tuple [:list :i64] [:list :i64]] (split-list lst))
+      (merge-sorted
+        (merge-sort (get halves 0))
+        (merge-sort (get halves 1)))]))
+
+(let data [:list :i64] [5 3 8 1 9 2 7 4 6])
+(println (merge-sort data))

@@ -1,0 +1,82 @@
+[
+  {
+    "name": "01_fibonacci",
+    "air_tokens": 201,
+    "py_tokens": 137,
+    "ratio": 0.681592039800995,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 17,
+    "py_lines": 18
+  },
+  {
+    "name": "02_sorting",
+    "air_tokens": 418,
+    "py_tokens": 242,
+    "ratio": 0.5789473684210527,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 27,
+    "py_lines": 24
+  },
+  {
+    "name": "03_binary_search_tree",
+    "air_tokens": 450,
+    "py_tokens": 372,
+    "ratio": 0.8266666666666667,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 43,
+    "py_lines": 39
+  },
+  {
+    "name": "04_word_frequency",
+    "air_tokens": 378,
+    "py_tokens": 178,
+    "ratio": 0.4708994708994709,
+    "air_ok": true,
+    "outputs_match": false,
+    "air_lines": 22,
+    "py_lines": 13
+  },
+  {
+    "name": "05_matrix_ops",
+    "air_tokens": 337,
+    "py_tokens": 205,
+    "ratio": 0.6083086053412463,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 26,
+    "py_lines": 13
+  },
+  {
+    "name": "06_state_machine",
+    "air_tokens": 697,
+    "py_tokens": 257,
+    "ratio": 0.36872309899569583,
+    "air_ok": true,
+    "outputs_match": false,
+    "air_lines": 46,
+    "py_lines": 34
+  },
+  {
+    "name": "07_graph_bfs",
+    "air_tokens": 336,
+    "py_tokens": 151,
+    "ratio": 0.4494047619047619,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 24,
+    "py_lines": 17
+  },
+  {
+    "name": "08_option_result_pipeline",
+    "air_tokens": 365,
+    "py_tokens": 393,
+    "ratio": 1.0767123287671232,
+    "air_ok": true,
+    "outputs_match": true,
+    "air_lines": 27,
+    "py_lines": 41
+  }
+]

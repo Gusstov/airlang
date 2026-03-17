@@ -1,0 +1,50 @@
+; Benchmark 3: Binary Search Tree — insert, search, in-order traversal
+
+(shape BST-Node
+  [val :i64]
+  [left :any]
+  [right :any])
+
+(fn bst-insert [(tree :any) (n :i64)] :any
+  (match (nil? tree)
+    [true => (BST-Node :val n :left nil :right nil)]
+    [false =>
+      (match (< n (get tree :val))
+        [true  => (BST-Node :val (get tree :val)
+                            :left (bst-insert (get tree :left) n)
+                            :right (get tree :right))]
+        [false =>
+          (match (= n (get tree :val))
+            [true  => tree]
+            [false => (BST-Node :val (get tree :val)
+                                :left (get tree :left)
+                                :right (bst-insert (get tree :right) n))])])]))
+
+(fn bst-search [(tree :any) (n :i64)] :bool
+  (match (nil? tree)
+    [true => false]
+    [false =>
+      (match (= n (get tree :val))
+        [true => true]
+        [false =>
+          (match (< n (get tree :val))
+            [true  => (bst-search (get tree :left) n)]
+            [false => (bst-search (get tree :right) n)])])]))
+
+(fn bst-inorder [(tree :any)] [:list :i64]
+  (match (nil? tree)
+    [true => []]
+    [false =>
+      (append
+        (append
+          (bst-inorder (get tree :left))
+          [(get tree :val)])
+        (bst-inorder (get tree :right)))]))
+
+(fn bst-from-list [(nums [:list :i64])] :any
+  (fold nums nil (\ [(acc :any) (n :i64)] :any (bst-insert acc n))))
+
+(let tree :any (bst-from-list [5 3 7 1 4 6 8 2]))
+(println (bst-inorder tree))
+(println (bst-search tree 4))
+(println (bst-search tree 9))

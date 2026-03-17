@@ -1,0 +1,26 @@
+; Benchmark 4: Word frequency counter — pipeline of string operations
+
+(fn count-words [(text :str)] [:list :any]
+  (let words [:list :str] (str-split text " "))
+  (let non-empty [:list :str] (filter words (\ [(w :str)] :bool (> (str-len w) 0))))
+  (fn count-one [(acc [:list :any]) (word :str)] [:list :any]
+    (fn update [(pairs [:list :any]) (w :str) (found :bool)] [:list :any]
+      (match [(empty? pairs) found]
+        [[true true]  => []]
+        [[true false] => [[w 1]]]
+        [[false _] =>
+          (let pair :any (head pairs))
+          (let rest [:list :any] (tail pairs))
+          (match (= (get pair 0) w)
+            [true  => (cons [(get pair 0) (+ (get pair 1) 1)] (update rest w true))]
+            [false => (cons pair (update rest w found))])]))
+    (update acc word false))
+  (fold non-empty [] count-one))
+
+(fn sort-by-count [(pairs [:list :any])] [:list :any]
+  (sort-by pairs (\ [(p :any)] :i64 (neg (get p 1)))))
+
+(let text :str "the cat sat on the mat the cat in the hat")
+(let counts [:list :any] (count-words text))
+(let sorted [:list :any] (sort-by-count counts))
+(println sorted)

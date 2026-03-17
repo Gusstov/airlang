@@ -1,0 +1,53 @@
+; Benchmark 6: Simple lexer state machine — tokenize arithmetic expressions
+
+(shape Token
+  [kind :str]
+  [val :str])
+
+(fn is-digit [(c :str)] :bool
+  (and (>= (str-len c) 1)
+       (or (= c "0") (or (= c "1") (or (= c "2") (or (= c "3")
+       (or (= c "4") (or (= c "5") (or (= c "6") (or (= c "7")
+       (or (= c "8") (= c "9"))))))))))))
+
+(fn is-space [(c :str)] :bool (= c " "))
+
+(fn lex-number [(chars [:list :str]) (acc :str)] [:tuple :str [:list :str]]
+  (match (empty? chars)
+    [true => [acc chars]]
+    [false =>
+      (match (is-digit (head chars))
+        [true  => (lex-number (tail chars) (str-concat acc (head chars)))]
+        [false => [acc chars]])]))
+
+(fn tokenize-expr [(input :str)] [:list :Token]
+  (let chars [:list :str] (str-split input ""))
+  (fn go [(cs [:list :str]) (tokens [:list :Token])] [:list :Token]
+    (match (empty? cs)
+      [true => tokens]
+      [false =>
+        (let c :str (head cs))
+        (let rest [:list :str] (tail cs))
+        (match c
+          ["+" => (go rest (append tokens [(Token :kind "op" :val "+")]))]
+          ["-" => (go rest (append tokens [(Token :kind "op" :val "-")]))]
+          ["*" => (go rest (append tokens [(Token :kind "op" :val "*")]))]
+          ["/" => (go rest (append tokens [(Token :kind "op" :val "/")]))]
+          ["(" => (go rest (append tokens [(Token :kind "lparen" :val "(")]))]
+          [")" => (go rest (append tokens [(Token :kind "rparen" :val ")")]))]
+          [_ =>
+            (match (is-space c)
+              [true => (go rest tokens)]
+              [false =>
+                (match (is-digit c)
+                  [true =>
+                    (let num-result :any (lex-number cs ""))
+                    (let num-str :str (get num-result 0))
+                    (let remaining [:list :str] (get num-result 1))
+                    (go remaining (append tokens [(Token :kind "num" :val num-str)]))]
+                  [false => (go rest tokens)])])])]))
+  (go chars []))
+
+(let tokens [:list :Token] (tokenize-expr "12 + 34 * (5 - 2)"))
+(println (map tokens (\ [(t :Token)] :str
+  (str-concat (str-concat (get t :kind) ":") (get t :val)))))

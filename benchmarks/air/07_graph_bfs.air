@@ -1,0 +1,30 @@
+; Benchmark 7: Breadth-first search on an adjacency list graph
+
+; Graph is [:list [:list :i64]] where index = node, value = neighbor list
+
+(fn bfs [(graph :any) (start :i64)] [:list :i64]
+  (fn go [(queue [:list :i64]) (visited [:list :i64]) (order [:list :i64])] [:list :i64]
+    (match (empty? queue)
+      [true => order]
+      [false =>
+        (let node :i64 (head queue))
+        (let rest-q [:list :i64] (tail queue))
+        (match (str-contains (str-join (map visited (\ [(v :i64)] :str (str v))) ",")
+                             (str node))
+          [true => (go rest-q visited order)]
+          [false =>
+            (let new-visited [:list :i64] (append visited [node]))
+            (let neighbors [:list :i64] (get graph node))
+            (let new-queue [:list :i64]
+              (filter
+                (append rest-q neighbors)
+                (\ [(n :i64)] :bool
+                  (not (str-contains
+                    (str-join (map new-visited (\ [(v :i64)] :str (str v))) ",")
+                    (str n))))))
+            (go new-queue new-visited (append order [node]))])]))
+  (go [start] [] []))
+
+; Graph: 0->[1,2], 1->[0,3,4], 2->[0,4], 3->[1], 4->[1,2]
+(let graph :any [[1 2] [0 3 4] [0 4] [1] [1 2]])
+(println (bfs graph 0))

@@ -1,0 +1,35 @@
+; Benchmark 5: Matrix operations — transpose, multiply, dot product
+
+; Matrix is [:list [:list :f64]]
+
+(fn mat-get [(mat :any) (r :i64) (c :i64)] :f64
+  (get (get mat r) c))
+
+(fn mat-rows [(mat :any)] :i64 (len mat))
+(fn mat-cols [(mat :any)] :i64 (len (get mat 0)))
+
+(fn mat-transpose [(mat :any)] :any
+  (let rows :i64 (mat-rows mat))
+  (let cols :i64 (mat-cols mat))
+  (map (range 0 cols)
+    (\ [(c :i64)] :any
+      (map (range 0 rows)
+        (\ [(r :i64)] :f64 (mat-get mat r c))))))
+
+(fn dot-product [(a [:list :f64]) (b [:list :f64])] :f64
+  (fold (zip a b) 0.0
+    (\ [(acc :f64) (pair :any)] :f64
+      (+ acc (* (get pair 0) (get pair 1))))))
+
+(fn mat-multiply [(a :any) (b :any)] :any
+  (let bt :any (mat-transpose b))
+  (map a
+    (\ [(row-a [:list :f64])] :any
+      (map bt
+        (\ [(col-b [:list :f64])] :f64
+          (dot-product row-a col-b))))))
+
+(let m1 :any [[1.0 2.0] [3.0 4.0]])
+(let m2 :any [[5.0 6.0] [7.0 8.0]])
+(println (mat-multiply m1 m2))
+(println (mat-transpose m1))

@@ -1,0 +1,22 @@
+; Benchmark 1: Fibonacci sequence (recursive + iterative)
+
+(fn fib-rec [(n :i64)] :i64
+  (match n
+    [0 => 0]
+    [1 => 1]
+    [_ => (+ (fib-rec (- n 1)) (fib-rec (- n 2)))]))
+
+(fn fib-iter [(n :i64)] :i64
+  (fn loop [(a :i64) (b :i64) (k :i64)] :i64
+    (match (= k 0)
+      [true => a]
+      [false => (loop b (+ a b) (- k 1))]))
+  (loop 0 1 n))
+
+(fn fib-list [(n :i64)] [:list :i64]
+  (map (range 0 n) (\ [(i :i64)] :i64 (fib-iter i))))
+
+(let result [:list :i64] (fib-list 10))
+(println result)
+(println (fib-rec 10))
+(println (fib-iter 20))

@@ -1,0 +1,35 @@
+; Benchmark 8: Option/Result chaining — safe computation pipeline
+
+(fn safe-div [(a :f64) (b :f64)] [:result :f64 :str]
+  (match (= b 0.0)
+    [true  => (err "division by zero")]
+    [false => (ok (/ a b))]))
+
+(fn safe-sqrt [(x :f64)] [:result :f64 :str]
+  (match (< x 0.0)
+    [true  => (err "negative sqrt")]
+    [false => (ok x)]))  ; simplified: no real sqrt builtin
+
+(fn chain-results [(r [:result :f64 :str]) (f :any)] [:result :f64 :str]
+  (match r
+    [(:err e) => (err e)]
+    [(:ok v)  => (f v)]))
+
+(fn compute [(a :f64) (b :f64) (c :f64)] [:result :f64 :str]
+  (chain-results
+    (safe-div a b)
+    (\ [(x :f64)] [:result :f64 :str]
+      (chain-results
+        (safe-div x c)
+        (\ [(y :f64)] [:result :f64 :str]
+          (safe-sqrt y))))))
+
+(println (compute 100.0 4.0 5.0))
+(println (compute 100.0 0.0 5.0))
+(println (compute 100.0 4.0 0.0))
+
+(fn process-list [(nums [:list :f64]) (divisor :f64)] [:list [:result :f64 :str]]
+  (map nums (\ [(n :f64)] [:result :f64 :str] (safe-div n divisor))))
+
+(println (process-list [10.0 20.0 30.0] 3.0))
+(println (process-list [10.0 20.0 30.0] 0.0))
