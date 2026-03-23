@@ -1,0 +1,40 @@
+; Benchmark 6 v2: Lexer state machine — uses char predicates and v2 syntax
+; Demonstrates: digit? whitespace? f lambda ? match -> pipe guard patterns
+
+(shape Token [kind val])
+
+(fn lex-number [chars acc]
+  (? (empty? chars)
+    [true  [acc chars]]
+    [false
+      (let c (head chars) in
+        (? (digit? c)
+          [true  (lex-number (tail chars) (str-concat acc c))]
+          [false [acc chars]]))]))
+
+(fn tokenize-expr [input]
+  (let chars (str-split input "")
+   in
+  (fn go [cs tokens]
+    (? (empty? cs)
+      [true tokens]
+      [false
+        (let c    (head cs)
+             rest (tail cs)
+         in
+        (? c
+          ["+" (go rest (append tokens [(Token :kind "op"     :val "+")]))]
+          ["-" (go rest (append tokens [(Token :kind "op"     :val "-")]))]
+          ["*" (go rest (append tokens [(Token :kind "op"     :val "*")]))]
+          ["/" (go rest (append tokens [(Token :kind "op"     :val "/")]))]
+          ["(" (go rest (append tokens [(Token :kind "lparen" :val "(")]))]
+          [")" (go rest (append tokens [(Token :kind "rparen" :val ")")]))]
+          [c when (whitespace? c) (go rest tokens)]
+          [c when (digit? c)
+            (let [num-str remaining] (lex-number cs "")
+             in (go remaining (append tokens [(Token :kind "num" :val num-str)])))]
+          [_ (go rest tokens)]))]))
+  (go chars [])))
+
+(let tokens (tokenize-expr "12 + 34 * (5 - 2)"))
+(println (map tokens (f [t] (str-concat (str-concat (get t :kind) ":") (get t :val)))))

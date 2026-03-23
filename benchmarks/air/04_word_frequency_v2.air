@@ -1,0 +1,19 @@
+; Benchmark 4 v2: Word frequency counter — uses native dict type
+; Demonstrates: dict type, let...in, f lambda, ? match, -> pipe, infix sugar
+
+(fn count-words [text]
+  (-> text
+    (str-split " ")
+    (filter (f [w] (> (str-len w) 0)))
+    (fold (dict) (f [acc word]
+      (let cur (dict-get-or acc word 0)
+       in (dict-set acc word (cur + 1)))))))
+
+(fn sort-by-count [freq-dict]
+  (-> (dict-to-pairs freq-dict)
+    (sort-by (f [p] (neg (get p 1))))))
+
+(let text "the cat sat on the mat the cat in the hat")
+(let freq  (count-words text))
+(let sorted (sort-by-count freq))
+(println sorted)
